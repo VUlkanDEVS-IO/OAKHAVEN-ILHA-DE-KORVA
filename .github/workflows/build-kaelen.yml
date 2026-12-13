@@ -1,0 +1,37 @@
+name: Build Kaelen 3D Character
+
+on:
+  push:
+    paths:
+      - "tools/character/**"
+      - ".github/workflows/build-kaelen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-character:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate Kaelen
+        run: |
+          mkdir -p build
+          blender --background --python tools/character/create_kaelen.py
+          test -s build/kaelen.glb
+          test -s build/kaelen.blend
+      - name: Upload character assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: OAKHAVEN-KAELEN-3D
+          path: |
+            build/kaelen.glb
+            build/kaelen.blend
+          if-no-files-found: error
+          retention-days: 30
